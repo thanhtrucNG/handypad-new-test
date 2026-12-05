@@ -67,6 +67,7 @@ const vi = {
   'Locked': 'Chưa mở',
   'Configure / Order': 'Chọn sản phẩm / Đặt hàng',
   'Contact': 'Liên hệ',
+  'Registered with the Ministry of Industry and Trade': 'Đã đăng ký Bộ Công Thương',
   'Menu': 'Danh mục',
   'Email': 'Email',
   'Quantity for': 'Số lượng cho', 'Decrease quantity for': 'Giảm số lượng cho', 'Increase quantity for': 'Tăng số lượng cho',
@@ -124,8 +125,8 @@ const vi = {
   'BUY NOW': 'MUA NGAY', 'VIEW SPECS': 'XEM THÔNG SỐ',
   // The VI headline starts with "HandyPad", so the eyebrow names the maker only.
   'HANDYPAD BY HANDYMAN': 'SẢN PHẨM CỦA HANDYMAN', 'Skip to order': 'Chuyển đến phần đặt hàng',
-  'sizes': 'kích thước', 'add-ons': 'phụ kiện bổ sung', 'reflective strip': 'dải phản quang', 'quick response': 'phản hồi nhanh chóng',
-  '3M-grade': 'Chuẩn 3M', '15 min': '15 phút',
+  'sizes': 'kích thước', 'add-ons': 'tính năng bổ sung', 'grade reflective strip': 'dải phản quang chuẩn',
+  'Made to order': 'Sản xuất theo yêu cầu', 'Branding': 'Thương hiệu',
   'Product features': 'Đặc điểm sản phẩm', 'HANDYPAD product showcase': 'Hình ảnh sản phẩm HANDYPAD',
   'Drag to browse. Select a pad to order it.': 'Kéo để xem. Chọn một mẫu để đặt hàng.',
   'Order this pad': 'Đặt mẫu này', 'HANDYPAD product range': 'Dòng sản phẩm HANDYPAD',
