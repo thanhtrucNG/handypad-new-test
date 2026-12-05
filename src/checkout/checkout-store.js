@@ -36,7 +36,7 @@ export function createCheckoutStore({ cart, storage, currency = 'USD', config = 
     const paymentUnlocked = shippingUnlocked && Object.keys(errors).length === 0;
     return { order, errors, shippingUnlocked, paymentUnlocked, busy, error, paymentMode, simulationStatus, configured: service.configured, methodAvailability,
       canPay: paymentUnlocked && methodAvailability[fields.method] === true,
-      checkoutURL: session.checkoutURL ?? null, bank: session.bank ?? null };
+      checkoutURL: session.checkoutURL ?? null };
   }
   function publish() {
     try {
@@ -71,7 +71,7 @@ export function createCheckoutStore({ cart, storage, currency = 'USD', config = 
     const wasConfirmed = session.status === 'confirmed';
     session = { ...session, status: response.status, transactionId: response.transactionId,
       amountPaid: response.status === 'confirmed' ? response.amountPaid : null,
-      checkoutURL: response.checkoutURL ?? null, bank: response.bank ?? null };
+      checkoutURL: response.checkoutURL ?? null };
     publish();
     if (response.status === 'confirmed' && !wasConfirmed) emit('payment-confirmed');
   }
@@ -100,7 +100,7 @@ export function createCheckoutStore({ cart, storage, currency = 'USD', config = 
       if (paymentMode === 'simulation') return run(async isCurrent => {
         simulationStatus = 'loading'; publish();
         await new Promise(resolve => setTimeout(resolve, 300));
-        if (isCurrent()) simulationStatus = fields.method === 'bank_transfer' ? 'awaiting_confirmation' : 'pending';
+        if (isCurrent()) simulationStatus = 'pending';
       });
       if (session.status === 'failed') { session = {}; attemptKey = null; }
       return run(async isCurrent => {
@@ -121,13 +121,6 @@ export function createCheckoutStore({ cart, storage, currency = 'USD', config = 
       if (!session.transactionId || session.status === 'confirmed') return Promise.resolve();
       return run(async isCurrent => {
         const response = await service.getPaymentStatus(session.orderId, session.transactionId);
-        if (isCurrent()) accept(response);
-      });
-    },
-    submitReference(reference) {
-      if (!session.transactionId || fields.method !== 'bank_transfer' || !reference.trim() || session.status === 'confirmed') return Promise.resolve();
-      return run(async isCurrent => {
-        const response = await service.submitBankTransferReference(session.orderId, session.transactionId, reference.trim());
         if (isCurrent()) accept(response);
       });
     },

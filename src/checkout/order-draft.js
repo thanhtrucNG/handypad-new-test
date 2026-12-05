@@ -8,7 +8,8 @@ export const SHIPPING_FIELDS = ['address', 'cityProvince', 'country', 'countryCo
 // Orders are always paid in full (the deposit option was removed 2026-10-01). The payload keeps
 // `amountOption: 'full'` so the payment service receives the same order shape as before.
 export const AMOUNT_OPTION = 'full';
-export const PAYMENT_METHODS = ['card', 'paypal', 'zalopay', 'bank_transfer'];
+// PayPal and ZaloPay only (Card and Bank Transfer removed 2026-12-05).
+export const PAYMENT_METHODS = ['paypal', 'zalopay'];
 // PayPal cannot charge in VND, so it is offered on the USD (English) page only.
 const METHOD_CURRENCIES = { paypal: ['USD'] };
 export const methodOffered = (method, currency) => METHOD_CURRENCIES[method]?.includes(currency) ?? true;

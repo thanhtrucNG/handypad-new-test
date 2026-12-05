@@ -7,7 +7,7 @@ import { createCountrySelect } from './country-select.js';
 import { createListSelect } from './list-select.js';
 import { subdivisionsFor } from '../checkout/subdivisions.js';
 import { createPaymentModal } from './payment-modal.js';
-import { paymentErrorMessage } from '../checkout/card-validation.js';
+import { paymentErrorMessage } from '../checkout/payment-errors.js';
 
 export function createPaymentSummary(order, compact = false) {
   const list = element('dl', compact ? 'payment-summary summary-payment' : 'payment-summary');
@@ -89,10 +89,8 @@ export function createOrderCompletion(checkout) {
 
   // Payment rows: radio · square app-style icon (assets/pay/) · name.
   const METHODS = [
-    { value: 'card', label: 'Card (Visa, Mastercard)', logo: 'card.png' },
     { value: 'paypal', label: 'PayPal', logo: 'paypal.png' },
     { value: 'zalopay', label: 'ZaloPay', logo: 'zalopay.png' },
-    { value: 'bank_transfer', label: 'Bank Transfer', logo: 'vietqr.png' },
   ];
   function choices(title, options, onSelect) {
     const group = element('fieldset', 'payment-choice-group payment-methods');
@@ -124,16 +122,8 @@ export function createOrderCompletion(checkout) {
   const status = element('p', 'payment-status'); status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite');
   const hosted = element('a', 'button payment-hosted', t('Open secure checkout')); hosted.rel = 'noopener';
   const check = element('button', 'button payment-check', t('Check payment status')); check.type = 'button'; check.addEventListener('click', () => checkout.checkStatus());
-  const bank = element('div', 'bank-details');
-  const referenceRow = element('div', 'transfer-reference');
-  const referenceLabel = element('label', '', t('Transfer reference')); referenceLabel.htmlFor = 'transfer-reference';
-  const reference = element('input'); reference.id = 'transfer-reference'; reference.maxLength = 200;
-  const submitReference = element('button', 'button', t('Submit transfer reference')); submitReference.type = 'button';
-  reference.addEventListener('input', () => { submitReference.disabled = !reference.value.trim(); });
-  submitReference.addEventListener('click', () => checkout.submitReference(reference.value));
-  referenceRow.append(referenceLabel, reference, submitReference);
   const confirmation = element('div', 'payment-confirmation'); confirmation.setAttribute('role', 'status');
-  payment.content.append(cta, status, hosted, bank, referenceRow, check, confirmation);
+  payment.content.append(cta, status, hosted, check, confirmation);
 
   function setState(step, unlocked, complete) {
     step.fieldset.disabled = !unlocked;
@@ -176,27 +166,13 @@ export function createOrderCompletion(checkout) {
     cta.disabled = !state.canPay || busy;
     // Backend integration enables the method action; the current storefront only captures the choice.
     cta.hidden = !state.methodAvailability[p.method];
-    const statuses = { idle: '', pending: 'Waiting for payment confirmation', confirmed: 'Payment confirmed', failed: 'Payment failed', awaiting_confirmation: 'Waiting for transfer confirmation' };
-    status.textContent = state.error ? t(paymentErrorMessage(state.error)) : state.paymentMode === 'simulation' && state.simulationStatus !== 'idle' ? t(state.busy ? 'Processing…' : state.simulationStatus === 'awaiting_confirmation' ? 'Waiting for transfer confirmation' : 'Waiting for payment confirmation') : t(statuses[p.status]);
+    const statuses = { idle: '', pending: 'Waiting for payment confirmation', confirmed: 'Payment confirmed', failed: 'Payment failed' };
+    status.textContent = state.error ? t(paymentErrorMessage(state.error)) : state.paymentMode === 'simulation' && state.simulationStatus !== 'idle' ? t(state.busy ? 'Processing…' : 'Waiting for payment confirmation') : t(statuses[p.status]);
     status.dataset.status = p.status;
     const checkoutURL = secureURL(state.checkoutURL);
     hosted.hidden = !checkoutURL || p.status === 'confirmed' || p.status === 'failed';
     if (checkoutURL) hosted.href = checkoutURL; else hosted.removeAttribute('href');
     check.hidden = !p.transactionId || p.status === 'confirmed'; check.disabled = busy;
-    bank.replaceChildren();
-    const bankData = p.method === 'bank_transfer' ? state.bank : null;
-    bank.hidden = !bankData;
-    if (bankData) {
-      const details = element('dl', 'payment-summary');
-      for (const [label, value] of [['Account name', bankData.accountName], ['Bank name', bankData.bankName], ['Account number', bankData.accountNumber], ['Transfer content', bankData.transferContent], ['Amount due now', formatPrice(p.amountDueNow, order.currency)]]) {
-        const row = element('div'); row.append(element('dt', '', t(label)), element('dd', '', typeof value === 'string' && value ? value : t('Currently unavailable'))); details.append(row);
-      }
-      bank.append(details);
-      const qrURL = secureURL(bankData.vietQRImageURL);
-      if (qrURL) { const img = element('img', 'bank-qr'); img.src = qrURL; img.alt = t('Bank Transfer / VietQR'); bank.append(img); }
-    }
-    referenceRow.hidden = p.method !== 'bank_transfer' || !p.transactionId || ['confirmed', 'failed'].includes(p.status);
-    submitReference.disabled = busy || !reference.value.trim();
     confirmation.hidden = p.status !== 'confirmed'; confirmation.replaceChildren();
     if (p.status === 'confirmed') {
       confirmation.append(element('h3', '', t('Payment received')));
