@@ -211,7 +211,6 @@ h1, h2, h3 { color: var(--hyperion-navy-950); }
 .search-field,
 .concept-filter,
 .shipping-field input,
-.transfer-reference input,
 .contact-sales-field input,
 .contact-sales-field textarea {
   border-color: #9fb6c7;
@@ -220,7 +219,6 @@ h1, h2, h3 { color: var(--hyperion-navy-950); }
 }
 .search-field:focus-within,
 .shipping-field input:focus,
-.transfer-reference input:focus,
 .contact-sales-field input:focus,
 .contact-sales-field textarea:focus {
   border-color: var(--hyperion-navy-800);
