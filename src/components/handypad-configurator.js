@@ -2,7 +2,7 @@ import { element, icon, productImage } from '../lib/dom.js';
 import { language, t } from '../lib/locale.js';
 import { formatPrice, getProductName, getProductPrice, describeAddOns } from '../lib/storefront.js';
 import { scrollToElement } from '../lib/scroll.js';
-import { SIZES, ADD_ONS, findProduct } from '../data/products.js';
+import { SIZES, ADD_ONS, findProduct, addOnPrice } from '../data/products.js';
 import { createQuantityStepper } from './quantity-stepper.js';
 import { createOrderCompletion } from './order-completion.js';
 
@@ -158,7 +158,7 @@ export function createHandypadConfigurator({ cart, announce, checkout }) {
       const pressed = Boolean(chosenSize && selection[id]);
       button.setAttribute('aria-pressed', String(pressed));
       button.querySelector('.option-check').style.visibility = pressed ? 'visible' : 'hidden';
-      const amount = chosenSize?.addOns[id][language === 'vi' ? 'VND' : 'USD'];
+      const amount = chosenSize ? addOnPrice(chosenSize.id, id, selection, language === 'vi' ? 'VND' : 'USD') : undefined;
       price.textContent = amount === undefined ? '' : `+${formatPrice(amount, language === 'vi' ? 'VND' : 'USD')}`;
     }
     setStepState(addOnStep, chosenSize ? 'complete' : 'locked', 'Select a size first');
